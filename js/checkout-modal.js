@@ -4,8 +4,12 @@
  * ============================================================
  * Controla la apertura/cierre del modal, el cambio entre las
  * dos variantes de envío, las validaciones de campos, el cálculo
- * del resumen de pedido, el guardado en Supabase y la redirección
- * final a WhatsApp con el mensaje armado.
+ * del resumen de pedido y la redirección final al WhatsApp
+ * Business de la tienda con el resumen completo del pedido.
+ *
+ * Flujo: 1) pantalla "¿A dónde enviamos tu pedido?" (Lima /
+ * Provincia)  →  2) formulario de datos + resumen  →  3) pixel
+ * de conversión + redirección a WhatsApp.
  * ============================================================
  */
 
@@ -51,12 +55,8 @@ const CheckoutModal = (function () {
     overlay.classList.add("abierto");
     document.body.style.overflow = "hidden";
 
-    mostrarFormulario();
-    seleccionarTipoEnvio("lima");
-    actualizarResumen();
-    prepararMapaEntrega();
-
-    SupabaseCliente.registrarEvento("abrir_modal_checkout", { cantidad: cantidadActual });
+    pintarTarjetasDestino();
+    mostrarPasoDestino();
   }
 
   function cerrar() {
@@ -66,14 +66,60 @@ const CheckoutModal = (function () {
     document.body.style.overflow = "";
   }
 
+  // Paso 1: pantalla superpuesta para elegir Lima / Provincia
+  function mostrarPasoDestino() {
+    $("#modal-checkout-destino").style.display = "block";
+    $("#modal-checkout-formulario").style.display = "none";
+    $("#modal-checkout-exito").classList.remove("visible");
+    modoTarjeta(true);
+  }
+
+  // Paso 2: formulario de datos para el destino elegido
   function mostrarFormulario() {
+    $("#modal-checkout-destino").style.display = "none";
     $("#modal-checkout-formulario").style.display = "block";
     $("#modal-checkout-exito").classList.remove("visible");
+    modoTarjeta(false);
   }
 
   function mostrarExito() {
+    $("#modal-checkout-destino").style.display = "none";
     $("#modal-checkout-formulario").style.display = "none";
     $("#modal-checkout-exito").classList.add("visible");
+    modoTarjeta(true);
+  }
+
+  // Pasos cortos (destino / éxito) se ven como tarjeta centrada
+  // sobre la landing; el formulario usa la pantalla completa en mobile.
+  function modoTarjeta(activo) {
+    const overlay = document.getElementById("modal-checkout-overlay");
+    const modal = $(".modal-checkout");
+    if (overlay) overlay.classList.toggle("modal-overlay--tarjeta", activo);
+    if (modal) {
+      modal.classList.toggle("modal-checkout--tarjeta", activo);
+      modal.scrollTop = 0;
+    }
+  }
+
+  function costoDeliveryLima() {
+    return Number(CONFIG.COSTO_DELIVERY_LIMA) || 0;
+  }
+
+  // Textos de las tarjetas de destino según config.js
+  function pintarTarjetasDestino() {
+    const sub = $("#destino-lima-subtitulo");
+    if (!sub) return;
+    const costo = costoDeliveryLima();
+    sub.textContent = (costo > 0 ? "Delivery S/ " + costo.toFixed(costo % 1 ? 2 : 0) : "Delivery gratis") +
+      " · pagas cuando recibes";
+  }
+
+  function elegirDestino(tipo) {
+    mostrarFormulario();
+    seleccionarTipoEnvio(tipo);
+    const primerCampo = document.getElementById(tipo === "lima" ? "campo-nombre-lima" : "campo-nombre-provincia");
+    // En desktop enfocamos el primer campo; en mobile no (abriría el teclado tapando todo)
+    if (primerCampo && window.matchMedia("(min-width: 760px)").matches) primerCampo.focus();
   }
 
   // ----------------------------------------------------------
@@ -93,11 +139,13 @@ const CheckoutModal = (function () {
     $("#modal-checkout-titulo-paso2").textContent =
       tipo === "lima" ? "Ingresa tus datos de entrega" : "Ingresa tus datos para envío a provincia";
 
+    const chipTitulo = $("#destino-elegido-titulo");
+    const chipIcono = $("#destino-elegido-icono");
+    if (chipTitulo) chipTitulo.textContent = tipo === "lima" ? "Lima - Paga en casa" : "Provincia - Envío por Shalom";
+    if (chipIcono) chipIcono.textContent = tipo === "lima" ? "🏠" : "📦";
+
     actualizarResumen();
     if (tipo === "lima") prepararMapaEntrega();
-
-    const nombreEvento = tipo === "lima" ? "seleccion_envio_lima" : "seleccion_envio_provincia";
-    SupabaseCliente.registrarEvento(nombreEvento);
   }
 
   // ----------------------------------------------------------
@@ -112,7 +160,8 @@ const CheckoutModal = (function () {
       tipoEnvioActual === "lima" && checkboxInstalacion && checkboxInstalacion.checked;
     const costoInstalacion = quiereInstalacion ? CONFIG.COSTO_INSTALACION_LIMA : 0;
 
-    const total = subtotalProducto + costoInstalacion;
+    const costoDelivery = tipoEnvioActual === "lima" ? costoDeliveryLima() : 0;
+    const total = subtotalProducto + costoInstalacion + costoDelivery;
 
     // Actualizar nombre del producto en la cabecera del resumen
     const nombreResumen = $("#resumen-producto-nombre");
@@ -150,11 +199,15 @@ const CheckoutModal = (function () {
     }
 
     const lineaEnvio = $("#resumen-linea-envio-texto");
-    lineaEnvio.textContent = tipoEnvioActual === "lima" ? "Gratis" : "Envío por Shalom — Gratis";
+    if (tipoEnvioActual === "lima") {
+      lineaEnvio.textContent = costoDelivery > 0 ? formatearMoneda(costoDelivery) : "Gratis";
+    } else {
+      lineaEnvio.textContent = "Por Shalom";
+    }
 
     $("#resumen-total-valor").textContent = formatearMoneda(total);
 
-    return { precioUnitario, subtotalProducto, costoInstalacion, total, quiereInstalacion };
+    return { precioUnitario, subtotalProducto, costoInstalacion, costoDelivery, total, quiereInstalacion };
   }
 
   // ----------------------------------------------------------
@@ -222,66 +275,56 @@ const CheckoutModal = (function () {
   }
 
   // ----------------------------------------------------------
-  // Mensaje CORTO: es el único texto que se abre en el WhatsApp
-  // del cliente. Solo confirma el pedido, sin datos sensibles,
-  // porque el detalle completo se lo envías tú desde la app admin.
+  // Mensaje que el cliente envía al WhatsApp Business de la
+  // tienda: lleva el resumen completo del pedido para que solo
+  // tengas que confirmar y despachar.
   // ----------------------------------------------------------
-  function armarMensajeConfirmacionCorta(datos) {
-    let msg =
-      "¡Hola! Acabo de confirmar mi pedido de *" + CONFIG.PRODUCTO_NOMBRE + "*. " +
-      "Quedo atento(a) al detalle de mi compra. ¡Gracias!";
-    if (ubicacionMaps) {
-      msg += "\n📍 Mi ubicación: " + ubicacionMaps;
-    }
-    return msg;
-  }
-
-  // ----------------------------------------------------------
-  // Mensaje COMPLETO: se guarda en Supabase (mensaje_pedido_completo)
-  // para que tú lo copies con un tap desde la app admin y se lo
-  // reenvíes al cliente por WhatsApp.
-  // ----------------------------------------------------------
-  function armarMensajePedidoCompleto(datos, resumen) {
+  function armarMensajeWhatsapp(datos, resumen) {
     const lineas = [];
-    lineas.push("¡Hola! Aquí el detalle de tu pedido:");
+    lineas.push("¡Hola! 👋 Quiero confirmar mi pedido:");
     lineas.push("");
     lineas.push("🧺 *" + CONFIG.PRODUCTO_NOMBRE + "*");
-    lineas.push("Cantidad: " + cantidadActual);
-    lineas.push("Color: " + colorElegido());
-    lineas.push("Subtotal: " + formatearMoneda(resumen.subtotalProducto));
+    lineas.push("• Cantidad: " + cantidadActual + (cantidadActual === 1 ? " unidad" : " unidades"));
+    lineas.push("• Color: " + colorElegido());
+    lineas.push("• Precio: " + formatearMoneda(resumen.precioUnitario) + (cantidadActual > 1 ? " c/u" : ""));
+    lineas.push("• Subtotal: " + formatearMoneda(resumen.subtotalProducto));
 
     if (tipoEnvioActual === "lima") {
+      lineas.push("• Instalación: " +
+        (resumen.quiereInstalacion ? "Sí (" + formatearMoneda(resumen.costoInstalacion) + ")" : "No"));
+      lineas.push("• Delivery Lima: " +
+        (resumen.costoDelivery > 0 ? formatearMoneda(resumen.costoDelivery) : "Gratis"));
       lineas.push("");
-      lineas.push("📍 *Envío a Lima*");
+      lineas.push("🏠 *Envío a LIMA*");
       lineas.push("Nombre: " + datos.nombreCompleto);
       lineas.push("WhatsApp: " + datos.whatsapp);
       lineas.push("Distrito: " + datos.distrito);
       lineas.push("Dirección: " + datos.direccionExacta);
-      lineas.push(
-        "Instalación: " +
-          (resumen.quiereInstalacion
-            ? "Sí, agregar (" + formatearMoneda(CONFIG.COSTO_INSTALACION_LIMA) + ")"
-            : "No")
-      );
       if (ubicacionMaps) {
-        lineas.push("📍 Ubicación GPS: " + ubicacionMaps);
+        lineas.push("Ubicación GPS: " + ubicacionMaps);
       }
     } else {
       lineas.push("");
-      lineas.push("📦 *Envío a Provincia (Shalom)*");
+      lineas.push("📦 *Envío a PROVINCIA (Shalom)*");
       lineas.push("Nombre: " + datos.nombreCompleto);
       lineas.push("DNI: " + datos.dni);
       lineas.push("WhatsApp: " + datos.whatsapp);
       lineas.push("Departamento: " + datos.departamento);
       lineas.push("Ciudad/Destino: " + datos.ciudadDestino);
-      lineas.push("Sede Shalom más cercana: " + datos.sedeShalom);
+      lineas.push("Sede Shalom: " + datos.sedeShalom);
     }
 
     lineas.push("");
-    lineas.push("💰 *Total a pagar: " + formatearMoneda(resumen.total) + "*");
-    lineas.push("Modalidad: Pago contra entrega");
+    lineas.push("💰 *TOTAL A PAGAR: " + formatearMoneda(resumen.total) + "*");
+    lineas.push("Pago contra entrega ✅");
 
     return lineas.join("\n");
+  }
+
+  function urlWhatsapp(mensaje) {
+    // api.whatsapp.com conserva mejor los emojis que wa.me en algunos celulares
+    return "https://api.whatsapp.com/send?phone=" + CONFIG.WHATSAPP_NUMERO +
+      "&text=" + encodeURIComponent(mensaje);
   }
 
   // ----------------------------------------------------------
@@ -289,8 +332,6 @@ const CheckoutModal = (function () {
   // ----------------------------------------------------------
   function confirmarPedido() {
     if (enviando) return;
-
-    SupabaseCliente.registrarEvento("click_confirmar_pedido", { tipo_envio: tipoEnvioActual });
 
     if (!validarFormulario()) return;
 
@@ -331,38 +372,35 @@ const CheckoutModal = (function () {
     datos.color = colorElegido();
     datos.ubicacionMaps = (tipoEnvioActual === "lima") ? ubicacionMaps : null;
 
-    const mensajeCorto = armarMensajeConfirmacionCorta(datos);
-    const mensajeCompleto = armarMensajePedidoCompleto(datos, resumen);
-    datos.mensajeWhatsappCorto = mensajeCorto;
-    datos.mensajePedidoCompleto = mensajeCompleto;
-
-    // ── Mostrar pantalla de éxito INMEDIATAMENTE ──
-    // Ya NO se abre WhatsApp automáticamente. El pedido queda confirmado
-    // en la landing y el vendedor le escribe desde la app admin (usando
-    // mensaje_pedido_completo, que se guarda abajo en Supabase).
-    mostrarExito();
-
-    // Guardar en Supabase (en segundo plano, no bloquea la UI)
-    SupabaseCliente.guardarPedido(datos).then(function (resultado) {
-      if (!resultado.ok && !resultado.omitido) {
-        console.error("No se pudo guardar el pedido en Supabase.");
-      }
-    });
+    const mensaje = armarMensajeWhatsapp(datos, resumen);
+    const url = urlWhatsapp(mensaje);
 
     // Advanced Matching: enviar teléfono para mejorar atribución
     Pixels.identificarUsuario({ telefono: datos.whatsapp });
 
-    // Disparar evento de conversión en pixels
+    // Evento de conversión en Meta y TikTok (se dispara ANTES de salir a WhatsApp)
     Pixels.dispararEvento("Purchase", "CompletePayment", {
       content_id: CONFIG.TIENDA_SLUG,
       content_name: CONFIG.PRODUCTO_NOMBRE,
+      content_type: "product",
+      quantity: cantidadActual,
       value: resumen.total,
       currency: "PEN",
     });
 
-    enviando = false;
-    boton.disabled = false;
-    boton.innerHTML = textoOriginal;
+    // Pantalla de "te llevamos a WhatsApp" con botón de respaldo
+    const linkRespaldo = document.getElementById("btn-abrir-whatsapp");
+    if (linkRespaldo) linkRespaldo.href = url;
+    mostrarExito();
+
+    // Pequeña pausa para que los pixels alcancen a enviar el evento
+    // antes de salir de la página, luego abrimos WhatsApp.
+    setTimeout(function () {
+      window.location.href = url;
+      enviando = false;
+      boton.disabled = false;
+      boton.innerHTML = textoOriginal;
+    }, 900);
   }
 
   // ----------------------------------------------------------
@@ -389,12 +427,16 @@ const CheckoutModal = (function () {
       }
     });
 
-    // Tabs Lima / Provincia
-    $all(".selector-envio__opcion").forEach(function (boton) {
-      boton.addEventListener("click", function () {
-        seleccionarTipoEnvio(boton.getAttribute("data-tipo-envio"));
+    // Pantalla de destino: Lima / Provincia
+    $all("[data-elegir-destino]").forEach(function (tarjeta) {
+      tarjeta.addEventListener("click", function () {
+        elegirDestino(tarjeta.getAttribute("data-elegir-destino"));
       });
     });
+
+    // "Cambiar" destino: vuelve a la pantalla de elección
+    const btnCambiar = document.getElementById("btn-cambiar-destino");
+    if (btnCambiar) btnCambiar.addEventListener("click", mostrarPasoDestino);
 
     // Checkbox de instalación recalcula el resumen
     const checkboxInstalacion = document.getElementById("campo-agrega-instalacion");
@@ -456,7 +498,7 @@ const CheckoutModal = (function () {
     const estado = document.getElementById("mapa-estado");
     const btnConf = document.getElementById("btn-confirmar-ubicacion");
     if (estado) {
-      estado.textContent = "Ubicación lista — tocá Confirmar";
+      estado.textContent = "Ubicación lista — toca Confirmar";
       estado.classList.remove("mapa-entrega__estado--ok");
     }
     if (btnConf) btnConf.classList.add("mapa-entrega__confirmar--activo");
@@ -465,7 +507,7 @@ const CheckoutModal = (function () {
   function confirmarUbicacion() {
     if (!ubicacionPendiente) {
       const estado = document.getElementById("mapa-estado");
-      if (estado) estado.textContent = "Primero marcá un punto en el mapa";
+      if (estado) estado.textContent = "Primero marca un punto en el mapa";
       return;
     }
     ubicacionMaps = ubicacionPendiente;
@@ -476,7 +518,6 @@ const CheckoutModal = (function () {
       estado.classList.add("mapa-entrega__estado--ok");
     }
     if (btnConf) btnConf.classList.remove("mapa-entrega__confirmar--activo");
-    SupabaseCliente.registrarEvento("ubicacion_confirmada");
   }
 
   function crearMapaEntrega() {
@@ -523,7 +564,7 @@ const CheckoutModal = (function () {
     }
 
     const estado = document.getElementById("mapa-estado");
-    if (estado) estado.textContent = "Ahora ajustá el pin a tu puerta y tocá Confirmar";
+    if (estado) estado.textContent = "Ahora ajusta el pin a tu puerta y toca Confirmar";
   }
 
   function buscarDireccionEnMapa() {
@@ -549,7 +590,7 @@ const CheckoutModal = (function () {
         if (!data || data.length === 0) {
           lista.style.display = "none";
           lista.innerHTML = "";
-          if (estado) estado.textContent = "No aparece. Buscá solo la calle/distrito, o arrastrá el pin a mano.";
+          if (estado) estado.textContent = "No aparece. Busca solo la calle/distrito, o arrastra el pin a mano.";
           return;
         }
         lista.innerHTML = "";
@@ -563,7 +604,7 @@ const CheckoutModal = (function () {
           lista.appendChild(li);
         });
         lista.style.display = "block";
-        if (estado) estado.textContent = "Tocá la dirección correcta de la lista";
+        if (estado) estado.textContent = "Toca la dirección correcta de la lista";
       })
       .catch(function () {
         if (estado) estado.textContent = "No se pudo buscar";
@@ -589,7 +630,7 @@ const CheckoutModal = (function () {
             actualizarUbicacionDesdeMarcador();
           },
           function () {
-            if (estado) estado.textContent = "No se pudo obtener (permití el acceso)";
+            if (estado) estado.textContent = "No se pudo obtener (permite el acceso)";
           },
           { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
         );

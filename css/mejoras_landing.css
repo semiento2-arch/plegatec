@@ -675,3 +675,38 @@
   background: #000;
   z-index: 5;
 }
+/* ============================================================
+   AJUSTES DE CONVERSIÓN (nov 2026)
+   ============================================================ */
+
+/* Las 4 características se ven completas en mobile (antes se
+   cortaba la última y había que deslizar para verla) */
+@media (max-width: 759px) {
+  .caracteristicas-rapidas {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    padding: 16px 12px;
+    overflow: visible;
+  }
+  .caracteristica-rapida {
+    flex: none;
+    min-width: 0;
+  }
+  .caracteristica-rapida__titulo {
+    font-size: 11px;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* CTA principal: pulso suave para guiar el ojo al botón de compra */
+@keyframes cta-pulso {
+  0%, 100% { box-shadow: 0 6px 18px rgba(244, 117, 15, 0.35); transform: scale(1); }
+  50% { box-shadow: 0 8px 26px rgba(244, 117, 15, 0.55); transform: scale(1.015); }
+}
+.btn-cta-principal {
+  animation: cta-pulso 2.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn-cta-principal { animation: none; }
+}

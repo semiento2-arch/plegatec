@@ -2,9 +2,12 @@
 
 Landing page de un solo producto, lista para producción, pensada para
 correr campañas de **TikTok Ads** y **Meta Ads** con pago contra
-entrega. Incluye formulario de checkout con dos flujos (Lima /
-Provincia), guardado de pedidos y analytics básicos en **Supabase**, y
-redirección automática a **WhatsApp** con el resumen del pedido.
+entrega. Incluye una pantalla superpuesta para elegir destino (Lima /
+Provincia), formulario de datos y redirección automática al
+**WhatsApp Business** (51923757221) con el resumen completo del
+pedido. Ya **no usa Supabase**: los pedidos llegan directo al chat.
+Los pixels de **TikTok** y **Meta** se mantienen y disparan
+`CompletePayment` / `Purchase` justo antes de abrir WhatsApp.
 
 > 📱 **Diseñada mobile-first.** Como la mayoría del tráfico de TikTok
 > y Meta Ads llega desde el celular, todo el CSS está construido
@@ -42,13 +45,10 @@ tendedero-landing/
 │   ├── landing.css             ← Estilos de la landing
 │   └── checkout-modal.css      ← Estilos del formulario/modal de checkout
 ├── js/
-│   ├── config.js               ← ⚠️ AQUÍ VAN TUS CREDENCIALES (Supabase, WhatsApp, precios)
-│   ├── supabase-client.js      ← Funciones para guardar pedidos y eventos
+│   ├── config.js               ← ⚠️ AQUÍ VAN WhatsApp, precios, delivery Lima y pixels
 │   ├── pixels.js                ← Integración opcional con Meta Pixel / TikTok Pixel
 │   ├── landing.js              ← Lógica de la página (galería, stock, cantidades)
 │   └── checkout-modal.js       ← Lógica del formulario Lima/Provincia
-├── supabase/
-│   └── schema.sql               ← Script SQL para crear las tablas en Supabase
 ├── assets/
 │   ├── images/                 ← Todas las imágenes (con placeholders ya generados)
 │   └── videos/

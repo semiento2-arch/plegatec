@@ -3,7 +3,7 @@
  * CONFIGURACIÓN DEL PROYECTO — RELLENA ESTOS CAMPOS
  * ============================================================
  * Este es el ÚNICO archivo que necesitas editar para conectar
- * la landing a tu Supabase y a tu WhatsApp de ventas.
+ * la landing a tu WhatsApp de ventas y a tus pixels.
  * No necesitas tocar ningún otro archivo .js para que funcione.
  * ============================================================
  */
@@ -15,31 +15,16 @@ const CONFIG = {
   // ----------------------------------------------------------
   // Este es el ÚNICO valor que cambia entre una landing y otra
   // cuando dupliques este proyecto para una tienda nueva.
-  // Debe coincidir EXACTO con el "slug" que creaste en la tabla
-  // `tiendas` de Supabase. Para esta landing (la original) es:
+  // Se usa como content_id en los eventos de los pixels.
   // ----------------------------------------------------------
   TIENDA_SLUG: "mrbarril",
 
   // ----------------------------------------------------------
-  // 1. SUPABASE
-  // ----------------------------------------------------------
-  // Cómo obtenerlos:
-  //   1. Entra a https://supabase.com/dashboard
-  //   2. Abre tu proyecto (o crea uno nuevo, es gratis)
-  //   3. Ve a "Project Settings" (ícono de engranaje) → "API"
-  //   4. Copia "Project URL" y pégalo abajo en SUPABASE_URL
-  //   5. Copia la clave "anon public" y pégala en SUPABASE_ANON_KEY
-  //
-  // IMPORTANTE: usa siempre la clave "anon public", NUNCA la
-  // "service_role" (esa es secreta y no debe ir en el navegador).
-  // ----------------------------------------------------------
-  SUPABASE_URL: "https://czgenwnmyzjqyjkvvjrr.supabase.co",
-  SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN6Z2Vud25teXpqcXlqa3Z2anJyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE4MTcwOTUsImV4cCI6MjA5NzM5MzA5NX0.pVfbYZSELN1KfhpxikAwk8vNUFA-cP4_lQm0eMm14-M",
-
-  // ----------------------------------------------------------
   // 2. WHATSAPP DE VENTAS
   // ----------------------------------------------------------
-  // Número de WhatsApp donde llegarán los pedidos confirmados.
+  // Número de WhatsApp Business donde llegan los pedidos. Al
+  // confirmar el formulario, el cliente es redirigido a este chat
+  // con el resumen completo de su pedido ya escrito.
   // Formato: código de país + número, SIN signos "+", espacios
   // ni guiones. Ejemplo para Perú: 51987654321
   // ----------------------------------------------------------
@@ -53,6 +38,10 @@ const CONFIG = {
   PRECIO_TACHADO: 200.00,
   COSTO_INSTALACION_LIMA: 50.00,
 
+  // Costo de delivery para Lima (se suma al total). Pon 0 si el
+  // delivery en Lima es gratis: la tarjeta dirá "Delivery gratis".
+  COSTO_DELIVERY_LIMA: 10.00,
+
   // Precios por cantidad (usado en la sección de descuentos por volumen)
   PRECIO_X2_UNIDAD: 140,   // -20% dscto. (precio por unidad llevando 2)
   PRECIO_X3_UNIDAD: 135,   // -25% dscto. (precio por unidad llevando 3)
@@ -61,8 +50,8 @@ const CONFIG = {
   // 4. STOCK / URGENCIA
   // ----------------------------------------------------------
   // El contador de "unidades restantes" en la landing es 100%
-  // SIMULADO (decorativo) — ya NO se lee de la tabla `stock` de
-  // Supabase. Arranca en 32 y fluctúa solo de a poquitos para
+  // SIMULADO (decorativo) — no se lee de
+  // ninguna base de datos. Arranca en 32 y fluctúa solo de a poquitos para
   // generar sensación de escasez, sin depender del inventario real.
   // Si quieres ajustar el valor inicial, el mínimo o el máximo,
   // edita las constantes STOCK_SIMULADO_* directamente en

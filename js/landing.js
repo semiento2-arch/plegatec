@@ -11,7 +11,6 @@
 document.addEventListener("DOMContentLoaded", function () {
 
   Pixels.inicializar();
-  SupabaseCliente.registrarEvento("page_view");
 
   Pixels.dispararEvento("ViewContent", "ViewContent", {
     content_id: CONFIG.TIENDA_SLUG,
@@ -193,7 +192,7 @@ document.addEventListener("DOMContentLoaded", function () {
   // ----------------------------------------------------------
   // CONTADOR DE STOCK — 100% SIMULADO (decorativo, genera urgencia)
   // ----------------------------------------------------------
-  // Ya NO se lee de Supabase. Arranca en STOCK_SIMULADO_INICIAL y
+  // No depende de ninguna base de datos. Arranca en STOCK_SIMULADO_INICIAL y
   // va variando solo de a poquitos (nunca saltos bruscos, nunca
   // llega a 0). Cada visitante ve su propia simulación independiente.
   // ----------------------------------------------------------
@@ -303,7 +302,6 @@ document.addEventListener("DOMContentLoaded", function () {
   // ----------------------------------------------------------
   document.querySelectorAll("[data-abrir-checkout]").forEach(function (boton) {
     boton.addEventListener("click", function () {
-      SupabaseCliente.registrarEvento("click_cta_principal");
       Pixels.dispararEvento("AddToCart", "AddToCart", {
         content_id: CONFIG.TIENDA_SLUG,
         content_name: CONFIG.PRODUCTO_NOMBRE,
@@ -330,7 +328,7 @@ document.addEventListener("DOMContentLoaded", function () {
   const whatsappFlotante = document.getElementById("whatsapp-flotante");
   if (whatsappFlotante) {
     whatsappFlotante.addEventListener("click", function () {
-      SupabaseCliente.registrarEvento("click_whatsapp_flotante");
+      Pixels.dispararEvento("Contact", "Contact", { content_id: CONFIG.TIENDA_SLUG });
     });
   }
 

@@ -626,3 +626,250 @@
 [data-seccion-envio].activa {
   display: block;
 }
+
+/* ============================================================
+   PASO 1 — "¿A dónde enviamos tu pedido?" (pantalla superpuesta)
+   Se muestra como tarjeta centrada sobre la landing, tanto en
+   mobile como en desktop. Elegir una opción abre el formulario.
+   ============================================================ */
+.modal-overlay--tarjeta.abierto {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+
+.modal-checkout.modal-checkout--tarjeta {
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+  max-height: calc(100dvh - 32px);
+  border-radius: 22px;
+  padding: 18px 18px 22px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+  animation: modal-aparecer-tarjeta 0.22s ease;
+}
+
+@keyframes modal-aparecer-tarjeta {
+  from { opacity: 0; transform: translateY(14px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.modal-checkout--tarjeta .modal-checkout__cerrar {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  background: transparent;
+  font-size: 22px;
+}
+
+@media (min-width: 760px) {
+  .modal-checkout.modal-checkout--tarjeta {
+    max-width: 760px;
+    padding: 28px 36px 30px;
+  }
+}
+
+.destino__header {
+  padding-right: 40px;
+}
+
+.destino__titulo {
+  text-align: center;
+  font-size: 21px;
+  line-height: 1.25;
+  font-weight: 800;
+  color: var(--color-texto);
+  margin: 26px 0 8px;
+  letter-spacing: -0.01em;
+}
+
+.destino__subtitulo {
+  text-align: center;
+  font-size: 14px;
+  color: var(--color-texto-secundario);
+  margin-bottom: 22px;
+}
+
+.destino__opciones {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.destino__opcion {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  text-align: left;
+  padding: 16px 14px 16px 14px;
+  background: #fff;
+  border: 1.5px solid var(--color-borde);
+  border-radius: 16px;
+  cursor: pointer;
+  font-family: inherit;
+  color: var(--color-texto);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.destino__opcion:hover {
+  border-color: var(--color-naranja);
+  box-shadow: 0 6px 18px rgba(244, 117, 15, 0.14);
+}
+
+.destino__opcion:active {
+  transform: scale(0.985);
+}
+
+.destino__opcion:focus-visible {
+  outline: 3px solid rgba(244, 117, 15, 0.4);
+  outline-offset: 2px;
+}
+
+.destino__opcion--provincia {
+  border-color: #e8cfb5;
+}
+
+.destino__icono {
+  flex: 0 0 auto;
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  background: #f6efe8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+}
+
+.destino__textos {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.destino__opcion-titulo {
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.destino__opcion-sub {
+  font-size: 13px;
+  color: var(--color-texto-secundario);
+  line-height: 1.35;
+}
+
+.destino__flecha {
+  flex: 0 0 auto;
+  font-size: 28px;
+  line-height: 1;
+  color: var(--color-texto-tenue);
+  padding-left: 4px;
+}
+
+.destino__pie {
+  text-align: center;
+  margin-top: 22px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-verde);
+}
+
+@media (min-width: 760px) {
+  .destino__titulo { font-size: 24px; margin-top: 30px; }
+  .destino__opcion { padding: 20px 18px; }
+  .destino__opcion-titulo { font-size: 17px; }
+  .destino__opcion-sub { font-size: 14px; }
+}
+
+/* Chip "Enviar a: Lima · Cambiar" arriba del formulario */
+.destino-elegido {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  margin: 4px 0 18px;
+  background: var(--color-naranja-claro);
+  border: 1px solid #f7cfa9;
+  border-radius: 12px;
+}
+
+.destino-elegido__icono {
+  font-size: 24px;
+  line-height: 1;
+}
+
+.destino-elegido__textos {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.destino-elegido__label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-texto-tenue);
+}
+
+.destino-elegido__titulo {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--color-texto);
+}
+
+.destino-elegido__cambiar {
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-naranja-hover);
+  background: #fff;
+  border: 1px solid #f7cfa9;
+  border-radius: 999px;
+  padding: 7px 14px;
+  cursor: pointer;
+}
+
+/* Pantalla final: salida a WhatsApp */
+.modal-checkout__exito-icono--wsp {
+  background: #e7f9ee;
+  color: #25d366;
+}
+
+.modal-checkout__exito-wsp {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  max-width: 320px;
+  margin: 0 auto 12px;
+  padding: 15px 24px;
+  border-radius: 12px;
+  background: #25d366;
+  color: #fff;
+  font-weight: 800;
+  font-size: 16px;
+  text-decoration: none;
+  box-shadow: 0 6px 16px rgba(37, 211, 102, 0.3);
+}
+
+.modal-checkout--tarjeta .modal-checkout__exito {
+  padding: 28px 8px 8px;
+}
+
+.modal-checkout__exito .modal-checkout__exito-cerrar {
+  background: transparent;
+  color: var(--color-texto-secundario);
+  font-weight: 600;
+}
+.modal-checkout__exito .modal-checkout__exito-cerrar:hover {
+  background: var(--color-fondo-gris);
+}
