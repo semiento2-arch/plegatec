@@ -12,7 +12,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   Pixels.inicializar();
 
-  Pixels.dispararEvento("ViewContent", "ViewContent", {
+  Pixels.dispararEvento("ViewContent", {
     content_id: CONFIG.TIENDA_SLUG,
     content_name: CONFIG.PRODUCTO_NOMBRE,
     value: CONFIG.PRECIO_REGULAR,
@@ -302,14 +302,14 @@ document.addEventListener("DOMContentLoaded", function () {
   // ----------------------------------------------------------
   document.querySelectorAll("[data-abrir-checkout]").forEach(function (boton) {
     boton.addEventListener("click", function () {
-      Pixels.dispararEvento("AddToCart", "AddToCart", {
+      Pixels.dispararEvento("AddToCart", {
         content_id: CONFIG.TIENDA_SLUG,
         content_name: CONFIG.PRODUCTO_NOMBRE,
         quantity: cantidadSeleccionada,
         value: obtenerPrecioUnitarioPorCantidad(cantidadSeleccionada) * cantidadSeleccionada,
         currency: "PEN",
       });
-      Pixels.dispararEvento("InitiateCheckout", "InitiateCheckout", {
+      Pixels.dispararEvento("InitiateCheckout", {
         content_id: CONFIG.TIENDA_SLUG,
         content_name: CONFIG.PRODUCTO_NOMBRE,
         quantity: cantidadSeleccionada,
@@ -325,10 +325,24 @@ document.addEventListener("DOMContentLoaded", function () {
   // ----------------------------------------------------------
   // BOTÓN FLOTANTE DE WHATSAPP (contacto directo, fuera del checkout)
   // ----------------------------------------------------------
+  // Todos los enlaces de WhatsApp (cabecera, pie y botón flotante) toman
+  // el número de CONFIG.WHATSAPP_NUMERO, así solo se cambia en config.js.
+  document.querySelectorAll("[data-wsp-link]").forEach(function (enlace) {
+    const texto = "Hola Plegatec Rack, quiero información del tendedero plegable";
+    enlace.href = "https://wa.me/" + CONFIG.WHATSAPP_NUMERO + "?text=" + encodeURIComponent(texto);
+    if (enlace.id !== "whatsapp-flotante") {
+      enlace.addEventListener("click", function () {
+        Pixels.dispararEvento("Contact", { content_id: CONFIG.TIENDA_SLUG });
+      });
+    }
+  });
+  const anio = document.querySelector("[data-anio]");
+  if (anio) anio.textContent = new Date().getFullYear();
+
   const whatsappFlotante = document.getElementById("whatsapp-flotante");
   if (whatsappFlotante) {
     whatsappFlotante.addEventListener("click", function () {
-      Pixels.dispararEvento("Contact", "Contact", { content_id: CONFIG.TIENDA_SLUG });
+      Pixels.dispararEvento("Contact", { content_id: CONFIG.TIENDA_SLUG });
     });
   }
 

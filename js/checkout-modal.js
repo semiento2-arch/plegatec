@@ -110,8 +110,9 @@ const CheckoutModal = (function () {
     const sub = $("#destino-lima-subtitulo");
     if (!sub) return;
     const costo = costoDeliveryLima();
-    sub.textContent = (costo > 0 ? "Delivery S/ " + costo.toFixed(costo % 1 ? 2 : 0) : "Delivery gratis") +
-      " · pagas cuando recibes";
+    sub.textContent = costo > 0
+      ? "Delivery S/ " + costo.toFixed(costo % 1 ? 2 : 0) + " · pagas cuando recibes"
+      : "Te lo llevamos a tu casa · pagas cuando recibes";
   }
 
   function elegirDestino(tipo) {
@@ -202,7 +203,7 @@ const CheckoutModal = (function () {
     if (tipoEnvioActual === "lima") {
       lineaEnvio.textContent = costoDelivery > 0 ? formatearMoneda(costoDelivery) : "Gratis";
     } else {
-      lineaEnvio.textContent = "Por Shalom";
+      lineaEnvio.textContent = "Pago contraentrega";
     }
 
     $("#resumen-total-valor").textContent = formatearMoneda(total);
@@ -281,7 +282,7 @@ const CheckoutModal = (function () {
   // ----------------------------------------------------------
   function armarMensajeWhatsapp(datos, resumen) {
     const lineas = [];
-    lineas.push("¡Hola! 👋 Quiero confirmar mi pedido:");
+    lineas.push("¡Hola Plegatec Rack! 👋 Quiero confirmar mi pedido:");
     lineas.push("");
     lineas.push("🧺 *" + CONFIG.PRODUCTO_NOMBRE + "*");
     lineas.push("• Cantidad: " + cantidadActual + (cantidadActual === 1 ? " unidad" : " unidades"));
@@ -378,8 +379,8 @@ const CheckoutModal = (function () {
     // Advanced Matching: enviar teléfono para mejorar atribución
     Pixels.identificarUsuario({ telefono: datos.whatsapp });
 
-    // Evento de conversión en Meta y TikTok (se dispara ANTES de salir a WhatsApp)
-    Pixels.dispararEvento("Purchase", "CompletePayment", {
+    // Evento de conversión en TikTok (se dispara ANTES de salir a WhatsApp)
+    Pixels.dispararEvento("CompletePayment", {
       content_id: CONFIG.TIENDA_SLUG,
       content_name: CONFIG.PRODUCTO_NOMBRE,
       content_type: "product",

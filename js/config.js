@@ -17,7 +17,7 @@ const CONFIG = {
   // cuando dupliques este proyecto para una tienda nueva.
   // Se usa como content_id en los eventos de los pixels.
   // ----------------------------------------------------------
-  TIENDA_SLUG: "mrbarril",
+  TIENDA_SLUG: "plegatecrack",
 
   // ----------------------------------------------------------
   // 2. WHATSAPP DE VENTAS
@@ -28,7 +28,7 @@ const CONFIG = {
   // Formato: código de país + número, SIN signos "+", espacios
   // ni guiones. Ejemplo para Perú: 51987654321
   // ----------------------------------------------------------
-  WHATSAPP_NUMERO: "51923757221",
+  WHATSAPP_NUMERO: "51928832664",
 
   // ----------------------------------------------------------
   // 3. DATOS DEL PRODUCTO Y PRECIOS
@@ -38,9 +38,10 @@ const CONFIG = {
   PRECIO_TACHADO: 200.00,
   COSTO_INSTALACION_LIMA: 50.00,
 
-  // Costo de delivery para Lima (se suma al total). Pon 0 si el
-  // delivery en Lima es gratis: la tarjeta dirá "Delivery gratis".
-  COSTO_DELIVERY_LIMA: 10.00,
+  // Costo de delivery para Lima (se suma al total). Con 0 el
+  // delivery es gratis: "Gratis" aparece SOLO en el resumen final
+  // del formulario y en el mensaje de WhatsApp, en ningún otro lado.
+  COSTO_DELIVERY_LIMA: 0,
 
   // Precios por cantidad (usado en la sección de descuentos por volumen)
   PRECIO_X2_UNIDAD: 140,   // -20% dscto. (precio por unidad llevando 2)
@@ -59,13 +60,21 @@ const CONFIG = {
   // ----------------------------------------------------------
 
   // ----------------------------------------------------------
-  // 5. ANALYTICS / TRACKING (opcional)
+  // 5. PIXEL DE TIKTOK ADS
   // ----------------------------------------------------------
-  // Si tienes Pixel de Meta o de TikTok, pégalos aquí y se
-  // dispararán automáticamente en los eventos clave (vista de
-  // página, click en CTA, pedido confirmado). Déjalos vacíos
-  // ("") si no los vas a usar todavía.
-  META_PIXEL_ID: "2283061199194039",       // Ejemplo: "1234567890123456"
-  TIKTOK_PIXEL_ID: "D97EJ73C77U29TKO6ETG",
+  // Pega aquí SOLO el ID de tu pixel de TikTok (lo encuentras en
+  // TikTok Ads Manager → Herramientas → Eventos → Web → tu pixel).
+  // Tiene 20 caracteres, letras y números. Ejemplo: "C1A2B3C4D5E6F7G8H9I0"
+  //
+  // Con el ID puesto, se disparan solos estos eventos:
+  //   ViewContent      → al cargar la landing
+  //   AddToCart        → al tocar "Pedir y pagar al recibir"
+  //   InitiateCheckout → al abrir el formulario
+  //   Contact          → al tocar el botón flotante de WhatsApp
+  //   CompletePayment  → al confirmar el pedido (antes de abrir WhatsApp)
+  //
+  // Mientras esté vacío (""), no se carga ningún pixel.
+  // ----------------------------------------------------------
+  TIKTOK_PIXEL_ID: "",
 
 };

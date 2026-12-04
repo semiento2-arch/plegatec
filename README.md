@@ -1,13 +1,12 @@
-# Tendedero Plegable 5 Líneas — Landing de Ventas
+# Plegatec Rack — Tendedero Plegable 6 Filas · Landing de Ventas
 
 Landing page de un solo producto, lista para producción, pensada para
 correr campañas de **TikTok Ads** y **Meta Ads** con pago contra
 entrega. Incluye una pantalla superpuesta para elegir destino (Lima /
 Provincia), formulario de datos y redirección automática al
-**WhatsApp Business** (51923757221) con el resumen completo del
+**WhatsApp Business** (51928832664) con el resumen completo del
 pedido. Ya **no usa Supabase**: los pedidos llegan directo al chat.
-Los pixels de **TikTok** y **Meta** se mantienen y disparan
-`CompletePayment` / `Purchase` justo antes de abrir WhatsApp.
+El pixel de **TikTok** dispara `CompletePayment` justo antes de abrir WhatsApp.
 
 > 📱 **Diseñada mobile-first.** Como la mayoría del tráfico de TikTok
 > y Meta Ads llega desde el celular, todo el CSS está construido
@@ -155,32 +154,45 @@ Ve a **"Table Editor"** en el panel izquierdo de Supabase:
 En `js/config.js`:
 
 ```javascript
-WHATSAPP_NUMERO: "51987654321",
+WHATSAPP_NUMERO: "51928832664",
 ```
 
-Reemplaza por tu número con código de país, sin signos `+`, espacios ni
-guiones (ejemplo de Perú: `51` + tu número de 9 dígitos).
-
-También debes actualizar el botón flotante de WhatsApp en `index.html`
-(busca `href="https://wa.me/51987654321"`) con el mismo número.
+Formato: `51` + número de 9 dígitos, sin `+`, espacios ni guiones. Este
+único valor alimenta el checkout, el botón de WhatsApp debajo de las preguntas frecuentes
+y el botón de WhatsApp debajo de las preguntas frecuentes (el número no se muestra en la página).
 
 ---
 
-## 5. Configurar Meta Pixel y TikTok Pixel (opcional)
+## 5. Pixel de TikTok Ads
 
-Si vas a correr campañas pagadas, en `js/config.js`:
+La landing usa **solo el pixel de TikTok** (el de Meta fue eliminado).
+En `js/config.js` pega el ID de tu pixel:
 
 ```javascript
-META_PIXEL_ID: "1234567890123456",     // tu Pixel ID de Meta
-TIKTOK_PIXEL_ID: "CXXXXXXXXXXXXXXXXXXX", // tu Pixel ID de TikTok
+TIKTOK_PIXEL_ID: "CXXXXXXXXXXXXXXXXXXX",
 ```
 
-Con esto, automáticamente se dispararán los eventos estándar:
-- `PageView` al cargar la landing
-- `InitiateCheckout` al abrir el formulario
-- `Purchase` / `CompletePayment` al confirmar un pedido
+Lo encuentras en TikTok Ads Manager → Herramientas → Eventos → Web.
+No pegues el código `<script>` en el HTML: `js/pixels.js` ya lo carga.
 
-Si los dejas vacíos (`""`), simplemente no se cargan los pixels, sin errores.
+Eventos que se disparan automáticamente:
+- `ViewContent` al cargar la landing
+- `AddToCart` + `InitiateCheckout` al tocar "Pedir y pagar al recibir"
+- `Contact` al tocar cualquier botón de WhatsApp
+- `CompletePayment` al confirmar el pedido (con el teléfono del cliente
+  vía Advanced Matching)
+
+Si lo dejas vacío (`""`), no se carga nada.
+
+---
+
+## 5.1 Marca Plegatec Rack
+
+- Logo renovado: `assets/brand/logo-plegatec.svg` (fondo oscuro) y
+  `logo-plegatec-oscuro.svg` (fondo claro). Ícono: `favicon-plegatec.svg`.
+  El logo original queda en `assets/brand/logo-plegatec-original.png`.
+- Colores de marca en `css/plegatec.css` (bloque `:root`): negro
+  `#05090A`, menta `#08F4B8`, cian `#18D6F2`.
 
 ---
 

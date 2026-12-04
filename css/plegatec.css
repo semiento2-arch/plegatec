@@ -1,0 +1,501 @@
+/* ============================================================
+   TEMA DE MARCA — PLEGATEC RACK
+   ------------------------------------------------------------
+   Colores tomados del logo: negro profundo + verde menta neón
+   + cian. Este archivo se carga AL FINAL y sobrescribe los
+   colores/estilos de los demás CSS sin tocar su estructura.
+   Para cambiar la marca, edita solo el bloque :root de abajo.
+   ============================================================ */
+:root {
+  /* Paleta de marca */
+  --pt-negro: #05090A;
+  --pt-negro-2: #0C1514;
+  --pt-negro-3: #142220;
+  --pt-menta: #08F4B8;
+  --pt-cian: #18D6F2;
+  --pt-menta-texto: #00805F;   /* menta oscuro legible sobre blanco */
+  --pt-cian-texto: #06788C;
+  --pt-menta-suave: #E9FFF8;
+  --pt-cian-suave: #E7FAFD;
+  --pt-grad: linear-gradient(120deg, #08F4B8 0%, #18D6F2 100%);
+  --pt-grad-oscuro: linear-gradient(160deg, #05090A 0%, #0C1B19 100%);
+  --pt-glow: 0 8px 28px rgba(8, 244, 184, 0.35);
+
+  /* Remapeo de las variables originales a la nueva marca */
+  --color-naranja: #00C994;
+  --color-naranja-hover: #00A87C;
+  --color-naranja-claro: var(--pt-menta-suave);
+  --color-verde: #00B888;
+  --color-verde-oscuro: var(--pt-menta-texto);
+  --color-verde-claro: var(--pt-menta-suave);
+  --color-azul: #0AB4D6;
+  --color-azul-claro: var(--pt-cian-suave);
+  --color-rojo: #FF3D68;
+  --color-rojo-claro: #FFF0F3;
+  --color-amarillo-estrella: #FFC21A;
+
+  --color-texto: #0B1211;
+  --color-texto-secundario: #4A5654;
+  --color-texto-tenue: #8A9593;
+  --color-borde: #DCE6E4;
+  --color-fondo-gris: #F2F7F6;
+
+  --radio-sm: 8px;
+  --radio-md: 14px;
+  --radio-lg: 20px;
+  --sombra-sm: 0 1px 3px rgba(5, 9, 10, 0.06), 0 1px 2px rgba(5, 9, 10, 0.04);
+  --sombra-md: 0 8px 24px rgba(5, 9, 10, 0.08);
+  --sombra-lg: 0 18px 44px rgba(5, 9, 10, 0.18);
+
+  --font-titulos: 'Montserrat', 'Inter', sans-serif;
+}
+
+body { background: #fff; }
+
+::selection { background: var(--pt-menta); color: var(--pt-negro); }
+
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
+  outline-color: var(--color-azul);
+}
+
+/* ============================================================
+   BARRA DE CONFIANZA + CABECERA
+   ============================================================ */
+.trust-bar {
+  background: var(--pt-grad);
+  color: var(--pt-negro);
+  font-size: 12px;
+  font-weight: 700;
+}
+.trust-bar__item { opacity: 1; }
+.trust-bar__item--destacado {
+  background: #fff;
+  color: var(--pt-negro);
+  box-shadow: 0 2px 8px rgba(0, 90, 70, 0.18);
+  font-weight: 900;
+}
+
+.pt-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(255, 255, 255, 0.95);
+  -webkit-backdrop-filter: saturate(160%) blur(10px);
+  backdrop-filter: saturate(160%) blur(10px);
+  border-bottom: 1px solid var(--color-borde);
+  box-shadow: 0 2px 12px rgba(5, 9, 10, 0.05);
+}
+.pt-header__inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  height: 58px;
+}
+.pt-header__logo img {
+  height: 32px;
+  width: auto;
+  display: block;
+}
+.pt-header__wsp {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--pt-menta);
+  border: 1.5px solid rgba(8, 244, 184, 0.45);
+  border-radius: 999px;
+  padding: 7px 12px;
+  font-weight: 700;
+  font-size: 13px;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.pt-header__wsp:hover { background: var(--pt-menta); color: var(--pt-negro); }
+@media (max-width: 374px) {
+  .pt-header__logo img { height: 26px; }
+  .pt-header__wsp span { display: none; }
+  .pt-header__wsp { padding: 8px; }
+}
+@media (min-width: 760px) {
+  .pt-header__inner { height: 70px; }
+  .pt-header__logo img { height: 40px; }
+  .pt-header__wsp { font-size: 14px; padding: 9px 16px; }
+}
+
+/* ============================================================
+   TÍTULOS DE SECCIÓN — tipografía del logo
+   ============================================================ */
+.mej-titulo,
+.seccion-titulo-centrado {
+  font-family: var(--font-titulos);
+  font-weight: 900;
+  font-style: italic;
+  text-transform: uppercase;
+  letter-spacing: -0.2px;
+  text-align: center;
+}
+.mej-titulo::after,
+.seccion-titulo-centrado::after {
+  content: "";
+  display: block;
+  width: 56px;
+  height: 4px;
+  margin: 10px auto 0;
+  border-radius: 4px;
+  background: var(--pt-grad);
+  transform: skewX(-18deg);
+}
+
+/* ============================================================
+   GALERÍA
+   ============================================================ */
+.galeria__carrusel,
+.galeria__slide { background: var(--color-fondo-gris); }
+
+.badge-oferta {
+  background: var(--color-rojo);
+  border-radius: 999px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+}
+.badge-envio {
+  background: var(--pt-grad);
+  color: var(--pt-negro);
+  border-radius: 999px;
+}
+
+.galeria__sello-peso {
+  background: #fff;
+  color: var(--pt-negro);
+  width: 70px;
+  height: 70px;
+  box-shadow: 0 0 0 3px var(--pt-menta), var(--sombra-md);
+  font-size: 8.5px;
+  letter-spacing: 0.3px;
+}
+.galeria__sello-peso strong {
+  font-family: var(--font-titulos);
+  font-style: italic;
+  font-size: 20px;
+  font-weight: 900;
+  color: var(--color-verde);
+}
+
+.galeria__play {
+  background: var(--pt-grad);
+  color: var(--pt-negro);
+  box-shadow: var(--pt-glow);
+}
+
+.galeria__dot.activo { background: var(--pt-grad); }
+
+@media (min-width: 900px) {
+  .galeria__carrusel { border-radius: var(--radio-lg); }
+  .miniatura { border-radius: 10px; }
+  .miniatura.activa { border-color: var(--pt-menta); box-shadow: 0 0 0 2px rgba(8,244,184,0.25); }
+}
+
+.selector-color__btn.activo {
+  border-color: var(--color-verde);
+  box-shadow: 0 0 0 2px var(--pt-menta);
+}
+
+.caracteristica-rapida__icono {
+  background: var(--pt-grad);
+  box-shadow: 0 4px 12px rgba(8, 244, 184, 0.35);
+  border-radius: 14px;
+}
+.caracteristica-rapida__titulo {
+  font-family: var(--font-titulos);
+  font-weight: 800;
+}
+
+/* ============================================================
+   INFO DE COMPRA
+   ============================================================ */
+.info-compra__viendo {
+  background: var(--pt-menta-suave);
+  color: var(--pt-menta-texto);
+  border: 1px solid rgba(0, 184, 136, 0.25);
+  border-radius: 999px;
+}
+.punto-verde, .punto-verde::after { background: #00D69E; }
+
+.info-compra__titulo {
+  font-family: var(--font-titulos);
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: -0.4px;
+}
+.info-compra__verificado { color: var(--color-azul); }
+
+.precio-actual {
+  font-family: var(--font-titulos);
+  font-weight: 900;
+  letter-spacing: -0.5px;
+}
+.badge-descuento {
+  background: var(--color-rojo);
+  color: #fff;
+  border-radius: 999px;
+  padding: 4px 9px;
+}
+
+.alerta-stock {
+  background: var(--color-rojo-claro);
+  border: 1px solid #FFC9D5;
+  border-radius: var(--radio-md);
+}
+.alerta-stock__texto { color: var(--color-rojo); }
+.alerta-stock__barra-fondo { background: #FFDCE4; }
+.alerta-stock__barra-relleno { background: linear-gradient(90deg, #FF3D68, #FF8A3D); }
+
+.opcion-cantidad {
+  border-radius: var(--radio-md);
+  background: #fff;
+  position: relative;
+}
+.opcion-cantidad.seleccionada {
+  border-color: var(--pt-menta);
+  background: var(--pt-menta-suave);
+  box-shadow: 0 0 0 1px var(--pt-menta), 0 6px 18px rgba(8, 244, 184, 0.16);
+}
+.opcion-cantidad.seleccionada .opcion-cantidad__radio { border-color: var(--color-verde); }
+.opcion-cantidad.seleccionada .opcion-cantidad__radio::after { background: var(--pt-grad); }
+.opcion-cantidad__badge {
+  background: var(--pt-grad);
+  color: var(--pt-negro);
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-weight: 800;
+}
+.opcion-cantidad__precio-final { color: var(--color-texto); }
+
+/* CTA principal: degradado del logo con texto negro (máximo contraste) */
+.btn-cta-principal,
+.barra-fija-inferior__cta,
+.btn-confirmar-pedido {
+  background: var(--pt-grad);
+  color: var(--pt-negro);
+  font-family: var(--font-titulos);
+  font-weight: 900;
+  letter-spacing: 0.2px;
+}
+.btn-cta-principal { border-radius: 16px; font-size: 16px; }
+@media (min-width: 760px) {
+  .btn-cta-principal:hover,
+  .btn-confirmar-pedido:hover {
+    background: linear-gradient(120deg, #2BFFC8 0%, #3FE2F7 100%);
+  }
+}
+.btn-cta-principal__sub,
+.barra-fija-inferior__cta span,
+.btn-confirmar-pedido__sub {
+  font-family: var(--font-principal);
+  font-weight: 600;
+  opacity: 0.8;
+}
+@keyframes cta-pulso {
+  0%, 100% { box-shadow: 0 6px 18px rgba(8, 244, 184, 0.30); transform: scale(1); }
+  50%      { box-shadow: 0 10px 30px rgba(8, 244, 184, 0.55); transform: scale(1.015); }
+}
+
+.pill {
+  background: var(--pt-menta-suave);
+  color: var(--pt-menta-texto);
+  border: 1px solid rgba(0, 184, 136, 0.2);
+}
+.pill--azul {
+  background: var(--pt-cian-suave);
+  color: var(--pt-cian-texto);
+  border-color: rgba(10, 180, 214, 0.22);
+}
+
+.info-compra__beneficio-icono {
+  background: var(--pt-menta-suave);
+  box-shadow: inset 0 0 0 1.5px rgba(0, 184, 136, 0.35);
+  border-radius: 9px;
+  width: 30px; height: 30px; min-width: 30px;
+  font-size: 14px;
+}
+.info-compra__beneficios li { align-items: center; }
+
+.info-compra__incluye {
+  background: var(--color-fondo-gris);
+  border: 1px dashed #C5D6D3;
+  border-radius: var(--radio-md);
+}
+.chip-incluye { border-color: #D3E2DF; }
+
+.mej-garantia {
+  background: linear-gradient(135deg, #E9FFF8 0%, #E7FAFD 100%);
+  border: 1.5px solid var(--pt-menta);
+  box-shadow: 0 8px 24px rgba(8, 244, 184, 0.18);
+  border-radius: var(--radio-lg);
+}
+.mej-garantia__sello {
+  background: var(--pt-grad);
+  color: var(--pt-negro);
+  box-shadow: 0 0 0 4px rgba(8, 244, 184, 0.18);
+}
+.mej-garantia__sello-num { font-family: var(--font-titulos); font-style: italic; }
+.mej-garantia__titulo { color: var(--color-texto); }
+.mej-garantia__lista li { color: var(--color-texto-secundario); }
+.mej-garantia__lista li::before { color: var(--color-verde); }
+
+.tienda-lider { border-radius: var(--radio-md); }
+.tienda-lider__barra { background: var(--pt-grad); }
+
+/* Instalación Lima */
+.seccion-instalacion { border-radius: var(--radio-lg); box-shadow: var(--sombra-md); }
+.seccion-instalacion__titulo { font-family: var(--font-titulos); font-weight: 900; font-style: italic; }
+.seccion-instalacion__titulo span {
+  background: var(--pt-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  padding-right: 3px;
+}
+.seccion-instalacion__agregar:has(input:checked) { border-color: var(--pt-menta); }
+
+/* ============================================================
+   FRANJA DE CONFIANZA (logos) y sección de CLIENTES en oscuro
+   ============================================================ */
+.franja-confianza--top { background: transparent; }
+
+.franja-confianza:not(.franja-confianza--top) {
+  background: linear-gradient(180deg, #E9FFF8 0%, #E7FAFD 100%);
+}
+.mej-resena {
+  background: #fff;
+  border: 1px solid #CFF5EA;
+  border-radius: var(--radio-lg);
+  box-shadow: 0 6px 18px rgba(0, 140, 110, 0.08);
+}
+.mej-resena__verificado { color: var(--color-verde); }
+.beneficios-finales > div {
+  background: #fff;
+  border: 1px solid #CFF5EA;
+  border-radius: var(--radio-md);
+  padding: 18px 14px;
+  box-shadow: 0 4px 14px rgba(0, 140, 110, 0.07);
+}
+.beneficio-final__titulo { color: var(--pt-menta-texto); font-family: var(--font-titulos); font-weight: 800; }
+
+/* ============================================================
+   ANTES / DESPUÉS, MEDIDAS, FAQ
+   ============================================================ */
+.ba { border-radius: var(--radio-lg); }
+.ba__label--despues { background: var(--pt-menta); color: var(--pt-negro); }
+.ba__tirador { background: var(--pt-grad); color: var(--pt-negro); box-shadow: 0 0 0 3px #fff, var(--sombra-md); }
+.ba__flecha { color: var(--pt-negro); }
+.ba__divisor { background: var(--pt-menta); }
+
+.mej-medidas__marco { border-radius: var(--radio-lg); }
+
+.mej-faq { background: var(--color-fondo-gris); }
+.mej-faq__item { border-radius: var(--radio-md); border-color: var(--color-borde); }
+.mej-faq__item[open] { border-color: var(--pt-menta); box-shadow: 0 0 0 1px var(--pt-menta); }
+.mej-faq__item summary::after { color: var(--color-verde); }
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+.mini-beneficios-footer {
+  background: var(--pt-grad);
+  color: var(--pt-negro);
+}
+.mini-beneficios-footer__item-titulo { color: var(--pt-negro); font-weight: 800; }
+.mini-beneficios-footer__item-texto { color: #12443A; }
+
+.pt-footer-marca {
+  background: #fff;
+  color: var(--color-texto);
+  padding: 28px 0 24px;
+  text-align: center;
+  border-top: 1px solid var(--color-borde);
+}
+.pt-footer-marca__inner { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.pt-footer-marca__logo { height: 36px; width: auto; }
+.pt-footer-marca__texto { font-size: 13px; color: var(--color-texto-secundario); max-width: 420px; }
+.pt-footer-marca__copy { font-size: 11px; color: var(--color-texto-tenue); }
+
+/* WhatsApp debajo de las preguntas frecuentes */
+.pt-faq-wsp {
+  max-width: 760px;
+  margin: 24px auto 0;
+  padding: 20px 18px;
+  background: #fff;
+  border: 1.5px solid #BDF5D2;
+  border-radius: var(--radio-lg);
+  text-align: center;
+  box-shadow: 0 8px 22px rgba(37, 211, 102, 0.12);
+}
+.pt-faq-wsp__texto { font-weight: 700; font-size: 15px; margin-bottom: 12px; }
+.pt-faq-wsp__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 360px;
+  min-height: 52px;
+  background: #25D366;
+  color: #fff;
+  font-weight: 800;
+  font-size: 16px;
+  border-radius: 14px;
+  box-shadow: 0 8px 20px rgba(37, 211, 102, 0.35);
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+.pt-faq-wsp__btn:hover { background: #1EBE5A; transform: translateY(-1px); }
+
+/* ============================================================
+   BARRA FIJA INFERIOR + WHATSAPP FLOTANTE
+   ============================================================ */
+.barra-fija-inferior {
+  background: rgba(255, 255, 255, 0.97);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-top: 2px solid var(--pt-menta);
+}
+.barra-fija-inferior__stock { color: var(--color-rojo); }
+.barra-fija-inferior__cta { border-radius: 12px; box-shadow: 0 6px 16px rgba(8, 244, 184, 0.35); }
+
+/* ============================================================
+   MODAL DE CHECKOUT
+   ============================================================ */
+.modal-overlay { background: rgba(5, 9, 10, 0.6); }
+.modal-checkout__header-icono { background: var(--pt-menta-suave); }
+.destino__opcion { border-radius: var(--radio-md); }
+.destino__opcion:hover {
+  border-color: var(--pt-menta);
+  box-shadow: 0 6px 18px rgba(8, 244, 184, 0.18);
+}
+.destino__opcion:focus-visible { outline-color: rgba(8, 244, 184, 0.55); }
+.destino__titulo { font-family: var(--font-titulos); font-weight: 900; font-style: italic; }
+.destino-elegido__cambiar { color: var(--pt-menta-texto); border-color: rgba(0, 184, 136, 0.35); }
+.resumen-pedido__total-valor { font-family: var(--font-titulos); font-weight: 900; }
+.btn-confirmar-pedido { border-radius: 14px; box-shadow: var(--pt-glow); }
+.modal-checkout__exito-cerrar { background: var(--pt-menta-suave); color: var(--pt-menta-texto); }
+.modal-checkout__exito-cerrar:hover { background: #D5FFF1; }
+.mapa-entrega__confirmar--activo { background: var(--pt-grad); color: var(--pt-negro); }
+
+/* ============================================================
+   AJUSTES MOBILE
+   ============================================================ */
+@media (max-width: 759px) {
+  .galeria__badges { right: 96px; }
+  .badge-envio { white-space: normal; line-height: 1.3; }
+  .caracteristica-rapida__titulo { font-size: 10px; letter-spacing: -0.2px; overflow-wrap: normal; word-break: keep-all; }
+  .beneficios-finales {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    padding: 0;
+  }
+  .beneficios-finales > div { padding: 14px 6px; }
+  .beneficio-final__titulo { font-size: 10.5px; }
+  .beneficio-final__texto { font-size: 10.5px; }
+}
+.destino-elegido { border-color: rgba(0, 184, 136, 0.35); background: var(--pt-menta-suave); }
